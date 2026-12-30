@@ -78,6 +78,11 @@ public final class GameData {
         return n.equals("score.dat") || n.endsWith(".wav") || n.endsWith(".mds");
     }
 
+    /** The name under which a file is kept, whatever the case it came in. */
+    public static String key(String fileName) {
+        return fileName.toLowerCase(Locale.ROOT);
+    }
+
     static byte[][] readBoards(String name, byte[] d) throws DataException {
         int n = d.length / BOARD_BYTES;
         if (n == 0) throw new DataException(name, "no boards");

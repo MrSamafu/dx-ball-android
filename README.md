@@ -9,11 +9,11 @@ Un moteur Android, écrit de zéro en Java, qui fait tourner **DX-Ball** (le cas
 
 ## Jouer
 
-1. Copie ton dossier DX-Ball du PC (celui qui contient `Default.bds`), ou un zip de ce dossier, sur le téléphone.
+1. Copie sur le téléphone l'installateur d'origine de DX-Ball (par exemple `DXBall19.EXE`), ou le dossier du jeu installé sur PC (celui qui contient `Default.bds`). Un zip de l'un ou de l'autre convient aussi.
 2. Installe l'APK (Android 7 ou plus récent). Android demande d'autoriser l'installation depuis cette source.
-3. Au premier lancement, choisis le dossier ou le zip. L'application copie les fichiers dans son espace privé ; elle n'a pas accès à Internet.
+3. Au premier lancement, choisis ce fichier ou ce dossier. L'installateur est lu, jamais exécuté. L'application copie les fichiers dans son espace privé ; elle n'a pas accès à Internet.
 
-Les versions 1.07 et 1.09 de DX-Ball sont reconnues. Les sons de la 1.09 sont de meilleure qualité.
+Les versions 1.07 et 1.09 de DX-Ball sont reconnues. Les sons de la 1.09 sont de meilleure qualité. L'extraction a été vérifiée avec l'installateur de la 1.09 ; pour la 1.07, choisis plutôt le dossier installé.
 
 | Geste | Effet |
 | --- | --- |

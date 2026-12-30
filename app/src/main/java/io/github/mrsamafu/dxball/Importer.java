@@ -5,6 +5,10 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.provider.DocumentsContract;
 import io.github.mrsamafu.dxball.core.GameData;
+import io.github.mrsamafu.dxball.core.Installer;
+import java.io.BufferedInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -13,11 +17,11 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-/** Copies the files that the engine needs from the player's DX-Ball folder or zip into the app's private storage. */
+/** Copies the files that the engine needs from the player's DX-Ball folder, zip or installer into private storage. */
 final class Importer {
     private static final long MAX_FILE = 4L << 20;
     private static final int MAX_FILES = 200;
@@ -41,7 +45,7 @@ final class Importer {
         if (!work.mkdirs()) throw new IOException("cannot write");
         try {
             if (folder) fromFolder(source);
-            else fromZip(source);
+            else fromFile(source);
             GameData data = new GameData(work);
             delete(target);
             if (!work.renameTo(target)) throw new IOException("cannot write");
@@ -92,17 +96,54 @@ final class Importer {
         return false;
     }
 
-    private void fromZip(Uri zip) throws IOException {
-        try (ZipInputStream in = new ZipInputStream(open(zip))) {
+    /** Reads a zip or the original installer, told apart by how the file starts. */
+    private void fromFile(Uri uri) throws IOException {
+        try (BufferedInputStream in = new BufferedInputStream(open(uri))) {
+            in.mark(2);
+            boolean program = in.read() == 'M' && in.read() == 'Z';
+            in.reset();
+            if (program) fromInstaller(readProgram(in));
+            else fromZip(in);
+        }
+    }
+
+    private void fromInstaller(byte[] program) throws IOException {
+        if (program == null) return;
+        for (Map.Entry<String, byte[]> f : Installer.extract(program).entrySet()) {
+            copy(new ByteArrayInputStream(f.getValue()), f.getKey());
+        }
+    }
+
+    /** The whole program, or null when it is too large to be the installer. */
+    private static byte[] readProgram(InputStream in) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(1 << 20);
+        byte[] buf = new byte[16384];
+        for (int n; (n = in.read(buf)) > 0; ) {
+            if (out.size() + n > Installer.MAX_SIZE) return null;
+            out.write(buf, 0, n);
+        }
+        return out.toByteArray();
+    }
+
+    private void fromZip(InputStream source) throws IOException {
+        try (ZipInputStream in = new ZipInputStream(source)) {
             for (ZipEntry e; (e = in.getNextEntry()) != null; ) {
                 String path = e.getName().replace('\\', '/');
                 // Only the last part of the path counts, so an entry cannot name a file outside our folder.
                 String name = path.substring(path.lastIndexOf('/') + 1);
-                if (!e.isDirectory() && GameData.wants(name)) copy(in, name);
+                if (e.isDirectory()) continue;
+                if (GameData.wants(name)) copy(in, name);
+                // Downloads of the game are often a zip that holds the installer.
+                else if (isInstallerName(name) && !new File(work, KEY_FILE).exists()) fromInstaller(readProgram(in));
             }
         } catch (IllegalArgumentException e) {
             throw new IOException(e);
         }
+    }
+
+    private static boolean isInstallerName(String name) {
+        String n = GameData.key(name);
+        return n.endsWith(".exe") && !n.equals("dxball.exe") && !n.equals("unwise.exe");
     }
 
     private InputStream open(Uri uri) throws IOException {
@@ -119,7 +160,7 @@ final class Importer {
         if (++copied > MAX_FILES) throw new IOException("too many files");
         byte[] buf = new byte[16384];
         long total = 0;
-        try (OutputStream out = new FileOutputStream(new File(work, name.toLowerCase(Locale.ROOT)))) {
+        try (OutputStream out = new FileOutputStream(new File(work, GameData.key(name)))) {
             for (int n; (n = in.read(buf)) > 0; ) {
                 total += n;
                 if (total > MAX_FILE) throw new IOException("file too large");

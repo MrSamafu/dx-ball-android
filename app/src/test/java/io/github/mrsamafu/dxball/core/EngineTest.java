@@ -156,6 +156,56 @@ public class EngineTest {
         return b.array();
     }
 
+    private static byte[] deflated(byte[] d) {
+        java.util.zip.Deflater z = new java.util.zip.Deflater(9, true);
+        z.setInput(d);
+        z.finish();
+        byte[] buf = new byte[d.length + 100];
+        int n = z.deflate(buf);
+        z.end();
+        java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+        crc.update(d);
+        return le(n + 4).put(buf, 0, n).putInt((int) crc.getValue()).array();
+    }
+
+    /** A made-up setup program with the layout that Installer describes. */
+    private static byte[] installer(String[] paths, byte[][] files) {
+        ByteBuffer script = le(4000);
+        ByteBuffer body = le(100000);
+        script.put(new byte[40]);
+        for (int i = 0; i < files.length; i++) {
+            byte[] z = deflated(files[i]);
+            script.putInt(body.position()).putInt(body.position() + z.length).putInt(0x6d5b2590);
+            script.putInt(files[i].length).put(new byte[24]).put(paths[i].getBytes()).put(new byte[6]);
+            body.put(z);
+        }
+        byte[] s = deflated(java.util.Arrays.copyOf(script.array(), script.position()));
+        ByteBuffer out = le(500 + s.length + body.position());
+        out.put((byte) 'M').put((byte) 'Z').position(500);
+        return out.put(s).put(body.array(), 0, body.position()).array();
+    }
+
+    @Test
+    public void takesFilesOutOfTheInstaller() {
+        byte[] boards = new byte[800];
+        for (int i = 0; i < 800; i++) boards[i] = (byte) (i * 7 % 22);
+        byte[] exe = installer(new String[] {"%MAINDIR%\\Default.bds", "%MAINDIR%\\Boing.wav", "%MAINDIR%\\Readme.txt"},
+                new byte[][] {boards, wav(), new byte[90]});
+        java.util.Map<String, byte[]> got = Installer.extract(exe);
+        assertEquals(2, got.size());
+        assertArrayEquals(boards, got.get("default.bds"));
+        assertArrayEquals(wav(), got.get("boing.wav"));
+
+        Random r = new Random(9);
+        for (int i = 0; i < 300; i++) {
+            byte[] bad = java.util.Arrays.copyOf(exe, 100 + r.nextInt(exe.length - 100));
+            for (int k = 0; k < 4; k++) bad[2 + r.nextInt(bad.length - 2)] = (byte) r.nextInt();
+            byte[] b = Installer.extract(bad).get("default.bds");
+            if (b != null) assertArrayEquals(boards, b);
+        }
+        assertTrue(Installer.extract(new byte[0]).isEmpty());
+    }
+
     @Test
     public void readsAndMixesSounds() throws Exception {
         Sound s = Sound.readWav("x", wav());

@@ -37,7 +37,7 @@ import java.io.OutputStream;
 /** Shows the import screen until the player has given a DX-Ball copy, then the game. */
 public class MainActivity extends Activity implements Host {
     private static final int PICK_FOLDER = 1;
-    private static final int PICK_ZIP = 2;
+    private static final int PICK_FILE = 2;
 
     private final SoundOutput sound = new SoundOutput();
     private File gameFiles;
@@ -121,11 +121,9 @@ public class MainActivity extends Activity implements Host {
             i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         } else {
             i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
-            i.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {
-                "application/zip", "application/x-zip-compressed", "application/octet-stream"});
         }
         try {
-            startActivityForResult(i, folder ? PICK_FOLDER : PICK_ZIP);
+            startActivityForResult(i, folder ? PICK_FOLDER : PICK_FILE);
         } catch (ActivityNotFoundException e) {
             showImport(getString(R.string.no_picker));
         }
@@ -210,14 +208,14 @@ public class MainActivity extends Activity implements Host {
         addText(box, getString(R.string.app_name), 26, Color.WHITE);
         if (problem != null) addText(box, problem, 16, Color.rgb(255, 150, 120));
         addText(box, getString(R.string.import_help), 16, Color.LTGRAY);
+        addButton(box, R.string.choose_file, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                pick(false);
+            }
+        });
         addButton(box, R.string.choose_folder, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 pick(true);
-            }
-        });
-        addButton(box, R.string.choose_zip, new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                pick(false);
             }
         });
         if (gameFiles.exists() && data != null) {
