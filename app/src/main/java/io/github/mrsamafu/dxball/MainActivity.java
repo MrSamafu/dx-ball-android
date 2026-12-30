@@ -16,6 +16,7 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -37,7 +38,7 @@ import java.io.OutputStream;
 
 /** Shows the import screen until the player has given a DX-Ball copy, then the game. */
 public class MainActivity extends Activity implements Host {
-    /** A page of another site where players can get DX-Ball. The app itself downloads nothing. */
+    /** A page of another site where players can get DX-Ball. The player starts the download there. */
     private static final String DOWNLOAD_PAGE = "https://www.abandonware-france.org/telechargement/18855/";
     private static final int PICK_FOLDER = 1;
     private static final int PICK_FILE = 2;
@@ -50,6 +51,7 @@ public class MainActivity extends Activity implements Host {
     private Game game;
     private GameView view;
     private MusicPlayer music;
+    private DownloadPage web;
     private AlertDialog nameDialog;
     private boolean working;
     private boolean visible;
@@ -98,6 +100,9 @@ public class MainActivity extends Activity implements Host {
                 } catch (DataException e) {
                     problem = getString(R.string.bad_copy, e.file);
                     Log.w("DXBall", e);
+                } catch (Download.FailedException e) {
+                    problem = getString(R.string.download_failed);
+                    Log.w("DXBall", e);
                 } catch (SevenZip.UnsupportedException e) {
                     problem = getString(R.string.bad_archive);
                     Log.w("DXBall", e);
@@ -121,7 +126,85 @@ public class MainActivity extends Activity implements Host {
         });
     }
 
+    /** Shows the site inside the app, so that what the player downloads there is imported at once. */
     private void openDownloadPage() {
+        stopGame();
+        fullScreen(false);
+        final DownloadPage page;
+        try {
+            page = new DownloadPage(this, DOWNLOAD_PAGE, new DownloadPage.Listener() {
+                // Both close the web view, which must not happen inside its own call.
+                @Override public void onDownload(final String url, final String referer, final String userAgent) {
+                    getWindow().getDecorView().post(new Runnable() {
+                        @Override public void run() {
+                            download(url, referer, userAgent);
+                        }
+                    });
+                }
+
+                @Override public void onCrash() {
+                    getWindow().getDecorView().post(new Runnable() {
+                        @Override public void run() {
+                            if (web != null) showImport(getString(R.string.download_failed));
+                        }
+                    });
+                }
+            });
+        } catch (RuntimeException e) {
+            // Some phones have no web view, or one that is being updated.
+            Log.w("DXBall", e);
+            openBrowser();
+            return;
+        }
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundColor(Color.BLACK);
+        box.setFitsSystemWindows(true);
+        LinearLayout bar = new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(12), 0, dp(12), 0);
+        TextView help = new TextView(this);
+        help.setText(R.string.download_help);
+        help.setTextSize(14);
+        help.setTextColor(Color.WHITE);
+        bar.addView(help, new LinearLayout.LayoutParams(0, -2, 1));
+        addBarButton(bar, R.string.browser, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                openBrowser();
+            }
+        });
+        addBarButton(bar, R.string.close, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                showImport(null);
+            }
+        });
+        box.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+        box.addView(page, new LinearLayout.LayoutParams(-1, 0, 1));
+        setContentView(box);
+        web = page;
+    }
+
+    private void addBarButton(LinearLayout bar, int text, View.OnClickListener action) {
+        Button b = new Button(this);
+        b.setText(text);
+        b.setAllCaps(false);
+        b.setOnClickListener(action);
+        bar.addView(b, new LinearLayout.LayoutParams(-2, -2));
+    }
+
+    private void download(final String url, final String referer, final String userAgent) {
+        if (web == null) return;
+        final Download.Cookies cookies = DownloadPage.cookies();
+        final Importer importer = new Importer(getContentResolver(), gameFiles);
+        load(new Loader() {
+            @Override public GameData load() throws IOException {
+                return importer.run(Download.open(url, referer, userAgent, cookies));
+            }
+        });
+    }
+
+    private void openBrowser() {
+        showImport(null);
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(DOWNLOAD_PAGE)));
         } catch (ActivityNotFoundException e) {
@@ -185,6 +268,12 @@ public class MainActivity extends Activity implements Host {
     private void stopGame() {
         if (view != null) view.pause();
         if (music != null) music.release();
+        if (web != null) {
+            web.stopLoading();
+            ((ViewGroup) web.getParent()).removeView(web);
+            web.destroy();
+            web = null;
+        }
         if (nameDialog != null) nameDialog.dismiss();
         sound.stop();
         view = null;
@@ -330,6 +419,11 @@ public class MainActivity extends Activity implements Host {
     }
 
     void back() {
+        if (web != null) {
+            if (web.canGoBack()) web.goBack();
+            else showImport(null);
+            return;
+        }
         if (game == null) {
             if (!working && data != null) startGame(data);
             else finish();

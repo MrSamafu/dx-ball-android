@@ -45,10 +45,20 @@ final class Importer {
 
     /** Imports, checks that the copy can be played, then puts it in place of the former one. */
     GameData run(Uri source, boolean folder) throws IOException {
+        return run(source, folder, null);
+    }
+
+    /** The same for a file that is being downloaded. */
+    GameData run(InputStream download) throws IOException {
+        return run(null, false, download);
+    }
+
+    private GameData run(Uri source, boolean folder, InputStream download) throws IOException {
         delete(work);
         if (!work.mkdirs()) throw new IOException("cannot write");
         try {
             if (folder) fromFolder(source);
+            else if (download != null) fromStream(download);
             else fromFile(source);
             GameData data = new GameData(work);
             delete(target);
@@ -112,9 +122,13 @@ final class Importer {
         return false;
     }
 
-    /** Reads an archive or the original installer, told apart by how the file starts. */
     private void fromFile(Uri uri) throws IOException {
-        try (BufferedInputStream in = new BufferedInputStream(open(uri))) {
+        fromStream(open(uri));
+    }
+
+    /** Reads an archive or the original installer, told apart by how the file starts. */
+    private void fromStream(InputStream source) throws IOException {
+        try (BufferedInputStream in = new BufferedInputStream(source)) {
             in.mark(2);
             int start = in.read() << 8 | in.read();
             in.reset();

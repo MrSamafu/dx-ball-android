@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Moteur DX-Ball</string>
-    <string name="import_help">Ce moteur joue à DX-Ball avec ta propre copie du jeu. Si tu ne l\'as pas encore, télécharge-la dans ton navigateur, puis reviens ici. Choisis l\'installateur d\'origine (par exemple DXBall19.EXE), l\'archive zip ou 7z téléchargée, ou le dossier DX-Ball sur ce téléphone. L\'installateur est lu, pas exécuté. Les fichiers sont copiés dans l\'appli et ne quittent jamais le téléphone.</string>
+    <string name="import_help">Ce moteur joue à DX-Ball avec ta propre copie du jeu. Si tu ne l\'as pas encore, télécharge-la avec le premier bouton : elle s\'installe toute seule. Sinon, choisis l\'installateur d\'origine (par exemple DXBall19.EXE), l\'archive zip ou 7z téléchargée, ou le dossier DX-Ball sur ce téléphone. L\'installateur est lu, pas exécuté. Les fichiers sont copiés dans l\'appli et ne quittent jamais le téléphone.</string>
     <string name="choose_folder">Ou choisir le dossier DX-Ball</string>
-    <string name="download">1. Télécharger DX-Ball (abandonware-france.org)</string>
-    <string name="choose_file">2. Choisir l\'installateur, le zip ou le 7z</string>
+    <string name="download">Télécharger DX-Ball (abandonware-france.org)</string>
+    <string name="download_help">Lance le téléchargement sur cette page. Le jeu démarrera tout seul ensuite.</string>
+    <string name="browser">Navigateur</string>
+    <string name="close">Fermer</string>
+    <string name="download_failed">Le téléchargement n\'a pas marché. Réessaie, ou passe par « Navigateur » puis choisis toi-même le fichier téléchargé.</string>
+    <string name="choose_file">Choisir l\'installateur, le zip ou le 7z</string>
     <string name="keep_copy">Garder la copie actuelle</string>
     <string name="legal">Projet non officiel, sans lien avec l\'auteur du jeu. DX-Ball est (C) 1996-1998 Michael P. Welch.</string>
     <string name="reading">Lecture des fichiers DX-Ball…</string>
