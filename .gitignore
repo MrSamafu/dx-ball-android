@@ -1,0 +1,20 @@
+# Builds and keys
+build/
+.gradle/
+.idea/
+local.properties
+*.apk
+*.idsig
+*.jks
+
+# Files of the original game: never commit them, not even converted
+*.pcx
+*.[sS][bB][kK]
+*.[bB][dD][sS]
+*.[mM][dD][sS]
+*.PCX
+*.[wW][aA][vV]
+*.[eE][xX][eE]
+*.mid
+*.zip
+[sS][cC][oO][rR][eE].[dD][aA][tT]

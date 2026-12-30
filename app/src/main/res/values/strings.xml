@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DX-Ball Engine</string>
+    <string name="import_help">This engine plays DX-Ball from your own copy of the game. Choose the DX-Ball folder on this phone, or a zip of that folder. The files are copied into the app and never leave the phone.</string>
+    <string name="choose_folder">Choose the DX-Ball folder</string>
+    <string name="choose_zip">Choose a zip</string>
+    <string name="keep_copy">Keep the current copy</string>
+    <string name="legal">Unofficial project, not linked to the author of the game. DX-Ball is copyright (C) 1996-1998 Michael P. Welch.</string>
+    <string name="reading">Reading the DX-Ball files…</string>
+    <string name="bad_copy">This copy cannot be used: %1$s is missing or damaged. Choose the folder that holds Default.bds.</string>
+    <string name="cannot_read">These files could not be read. Try again, or choose another copy.</string>
+    <string name="no_picker">This phone has no file picker.</string>
+    <string name="your_name">High score! Your name?</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Moteur DX-Ball</string>
+    <string name="import_help">Ce moteur joue à DX-Ball avec ta propre copie du jeu. Choisis le dossier DX-Ball sur ce téléphone, ou un zip de ce dossier. Les fichiers sont copiés dans l\'appli et ne quittent jamais le téléphone.</string>
+    <string name="choose_folder">Choisir le dossier DX-Ball</string>
+    <string name="choose_zip">Choisir un zip</string>
+    <string name="keep_copy">Garder la copie actuelle</string>
+    <string name="legal">Projet non officiel, sans lien avec l\'auteur du jeu. DX-Ball est (C) 1996-1998 Michael P. Welch.</string>
+    <string name="reading">Lecture des fichiers DX-Ball…</string>
+    <string name="bad_copy">Cette copie ne convient pas : %1$s est absent ou abîmé. Choisis le dossier qui contient Default.bds.</string>
+    <string name="cannot_read">Impossible de lire ces fichiers. Réessaie, ou choisis une autre copie.</string>
+    <string name="no_picker">Ce téléphone n\'a pas de sélecteur de fichiers.</string>
+    <string name="your_name">Meilleur score ! Ton nom ?</string>
+</resources>
