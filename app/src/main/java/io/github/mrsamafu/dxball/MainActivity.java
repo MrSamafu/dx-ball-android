@@ -29,6 +29,7 @@ import io.github.mrsamafu.dxball.core.DataException;
 import io.github.mrsamafu.dxball.core.Game;
 import io.github.mrsamafu.dxball.core.GameData;
 import io.github.mrsamafu.dxball.core.Host;
+import io.github.mrsamafu.dxball.core.SevenZip;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -94,6 +95,9 @@ public class MainActivity extends Activity implements Host {
                     found = loader.load();
                 } catch (DataException e) {
                     problem = getString(R.string.bad_copy, e.file);
+                    Log.w("DXBall", e);
+                } catch (SevenZip.UnsupportedException e) {
+                    problem = getString(R.string.bad_archive);
                     Log.w("DXBall", e);
                 } catch (IOException | RuntimeException | OutOfMemoryError e) {
                     problem = getString(R.string.cannot_read);

@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.provider.DocumentsContract;
 import io.github.mrsamafu.dxball.core.GameData;
 import io.github.mrsamafu.dxball.core.Installer;
+import io.github.mrsamafu.dxball.core.SevenZip;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -21,16 +22,19 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-/** Copies the files that the engine needs from the player's DX-Ball folder, zip or installer into private storage. */
+/** Copies the files that the engine needs from the player's DX-Ball folder, archive or installer into private storage. */
 final class Importer {
     private static final long MAX_FILE = 4L << 20;
     private static final int MAX_FILES = 200;
     private static final int MAX_DEPTH = 3;
+    private static final int MAX_OTHERS = 5;
     private static final String KEY_FILE = "default.bds";
 
     private final ContentResolver resolver;
     private final File target;
     private final File work;
+    /** Archives and installers seen while looking for a folder that holds the game itself. */
+    private final List<Uri> others = new ArrayList<>();
     private int copied;
 
     Importer(ContentResolver resolver, File target) {
@@ -56,7 +60,17 @@ final class Importer {
     }
 
     private void fromFolder(Uri tree) throws IOException {
-        searchFolder(tree, DocumentsContract.getTreeDocumentId(tree), 0);
+        if (searchFolder(tree, DocumentsContract.getTreeDocumentId(tree), 0)) return;
+        IOException problem = null;
+        for (Uri u : others) {
+            try {
+                fromFile(u);
+            } catch (IOException e) {
+                problem = e;
+            }
+            if (haveBoards()) return;
+        }
+        if (problem != null) throw problem;
     }
 
     /** Copies the first folder, from this one down, that holds the boards. */
@@ -78,6 +92,8 @@ final class Importer {
                 } else if (GameData.wants(name)) {
                     files.add(new String[] {c.getString(0), name});
                     found |= name.equalsIgnoreCase(KEY_FILE);
+                } else if (mayHoldGame(name) && others.size() < MAX_OTHERS) {
+                    others.add(DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0)));
                 }
             }
         } catch (RuntimeException e) {
@@ -96,15 +112,39 @@ final class Importer {
         return false;
     }
 
-    /** Reads a zip or the original installer, told apart by how the file starts. */
+    /** Reads an archive or the original installer, told apart by how the file starts. */
     private void fromFile(Uri uri) throws IOException {
         try (BufferedInputStream in = new BufferedInputStream(open(uri))) {
             in.mark(2);
-            boolean program = in.read() == 'M' && in.read() == 'Z';
+            int start = in.read() << 8 | in.read();
             in.reset();
-            if (program) fromInstaller(readProgram(in));
-            else fromZip(in);
+            if (start == ('P' << 8 | 'K')) {
+                fromZip(in);
+            } else if (start == ('M' << 8 | 'Z')) {
+                fromInstaller(readAll(in));
+            } else if (start == ('7' << 8 | 'z')) {
+                byte[] archive = readAll(in);
+                if (archive == null) throw new SevenZip.UnsupportedException("too large");
+                for (Map.Entry<String, byte[]> f : SevenZip.read(archive).entrySet()) {
+                    fromArchive(f.getKey(), new ByteArrayInputStream(f.getValue()));
+                }
+            } else {
+                throw new SevenZip.UnsupportedException("unknown kind of file");
+            }
         }
+    }
+
+    /** Takes one file of an archive: a file of the game, or the installer that holds them. */
+    private void fromArchive(String path, InputStream in) throws IOException {
+        // Only the last part of the path counts, so an entry cannot name a file outside our folder.
+        String p = path.replace('\\', '/');
+        String name = p.substring(p.lastIndexOf('/') + 1);
+        if (GameData.wants(name)) copy(in, name);
+        else if (isInstallerName(name) && !haveBoards()) fromInstaller(readAll(in));
+    }
+
+    private boolean haveBoards() {
+        return new File(work, KEY_FILE).exists();
     }
 
     private void fromInstaller(byte[] program) throws IOException {
@@ -114,8 +154,8 @@ final class Importer {
         }
     }
 
-    /** The whole program, or null when it is too large to be the installer. */
-    private static byte[] readProgram(InputStream in) throws IOException {
+    /** The whole file, or null when it is too large to be DX-Ball. */
+    private static byte[] readAll(InputStream in) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream(1 << 20);
         byte[] buf = new byte[16384];
         for (int n; (n = in.read(buf)) > 0; ) {
@@ -128,13 +168,7 @@ final class Importer {
     private void fromZip(InputStream source) throws IOException {
         try (ZipInputStream in = new ZipInputStream(source)) {
             for (ZipEntry e; (e = in.getNextEntry()) != null; ) {
-                String path = e.getName().replace('\\', '/');
-                // Only the last part of the path counts, so an entry cannot name a file outside our folder.
-                String name = path.substring(path.lastIndexOf('/') + 1);
-                if (e.isDirectory()) continue;
-                if (GameData.wants(name)) copy(in, name);
-                // Downloads of the game are often a zip that holds the installer.
-                else if (isInstallerName(name) && !new File(work, KEY_FILE).exists()) fromInstaller(readProgram(in));
+                if (!e.isDirectory()) fromArchive(e.getName(), in);
             }
         } catch (IllegalArgumentException e) {
             throw new IOException(e);
@@ -144,6 +178,12 @@ final class Importer {
     private static boolean isInstallerName(String name) {
         String n = GameData.key(name);
         return n.endsWith(".exe") && !n.equals("dxball.exe") && !n.equals("unwise.exe");
+    }
+
+    /** Among the files of a folder, only those that DX-Ball's name points to are worth opening. */
+    private static boolean mayHoldGame(String name) {
+        String n = GameData.key(name);
+        return n.contains("ball") && (n.endsWith(".zip") || n.endsWith(".7z") || isInstallerName(n));
     }
 
     private InputStream open(Uri uri) throws IOException {

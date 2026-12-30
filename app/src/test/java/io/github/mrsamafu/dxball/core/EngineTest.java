@@ -206,6 +206,45 @@ public class EngineTest {
         assertTrue(Installer.extract(new byte[0]).isEmpty());
     }
 
+    /** Made with 7-Zip from two made-up text files: one archive with LZMA, one with LZMA2. */
+    private static final String[] ARCHIVES = {
+        "N3q8ryccAARqKDgvjgEAAAAAAAAiAAAAAAAAAOvdvtwANhpKHwigJgNNBp3v7YrmenW7INgAxE4hmDi6LkZ/1akdWUEQhptGnyg8"
+            + "ZSmx3NnbNqsazu9DcpXP1JcyYjE7HcoV38zIjueUD2SxEBwBpuplYUoYcmOpIoNjueSwrfLFOha6STIfc+2nIcZBkQ14klyaN9/K"
+            + "UGKLY7f1cYrlso3+ntPRH0477GV1/xpohdFzA/Mu0o1f8vruVz2f3i9cidseCEzmT6Pmvp6M/POBdQLvd74PIKAqEWbKbfNZ2M7t"
+            + "4i6UjupySbsufqfqNT8Vg3QXb4fJzRdWZFL8YZOQrGGed2i7fVSNGrfuIqvEWzkENQWrOkNiVBLyY5dejl9t7deboQpXULQpghzH"
+            + "B1kPlE52oLod62+0sAAAgTMHrg/VOF+jecZm2o4cYVMb/XIbU99njIZjrFkuHRmyiqwn8JGNdgaTPURoKXSw1Vl0MndZuoUSdMmb"
+            + "z59ftuySAb/wIA942bm1sElW86QxxcU8aPBgAX4NG0iTEKUQ8S2V4A8dF22zSX0zt+yhAxwAABcGgRkBCXUABwsBAAEjAwEBBV0A"
+            + "EAAADICaCgGl8w8+AAA=",
+        "N3q8ryccAATq51lqbQEAAAAAAAAhAAAAAAAAAGK8sNvgFDMBGF0ANhpKHwigJgNNBp3v7YrmenW7INgAxE4hmDi6LkZ/1akdWUEQ"
+            + "hptGnyg8ZSmx3NnbNqsazu9DcpXP1JcyYjE7HcoV38zIjueUD2SxEBwBpuplYUoYcmOpIoNjueSwrfLFOha6STIfc+2nIcZBkQ14"
+            + "klyaN9/KUGKLY7f1cYrlso3+ntPRH0477GV1/xpohdFzA/Mu0o1f8vruVz2f3i9cidseCEzmT6Pmvp6M/POBdQLvd74PIKAqEWbK"
+            + "bfNZ2M7t4i6UjupySbsufqfqNT8Vg3QXb4fJzRdWZFL8YZOQrGGed2i7fVSNGrfuIqvEWzkENQWrOkNiVBLyY5dejl9t7deboQpX"
+            + "ULQpghzHB1kPlE52oLod62+0sAAAAIEzB64P1TiHWRck0/6zcCIIy/wDXki6hue0d61JlSl1raYuRq/xrqOY656db9RKODr/vSoC"
+            + "eOCEutuHp09ayWKu51eJa6pfRrcAABcGgSABCU0ABwsBAAEjAwEBBV0AEAAADF4KASffOqMAAA==",
+    };
+
+    @Test
+    public void readsSevenZipArchives() throws Exception {
+        StringBuilder one = new StringBuilder();
+        for (int i = 0; i < 200; i++) one.append("line ").append(i * i % 97).append(" of a made-up file\n");
+        Random r = new Random(4);
+        for (String a : ARCHIVES) {
+            byte[] archive = java.util.Base64.getDecoder().decode(a);
+            java.util.Map<String, byte[]> got = SevenZip.read(archive);
+            assertEquals(one.toString(), new String(got.get("a/one.txt"), "US-ASCII"));
+            assertEquals("second", new String(got.get("a/two.txt"), "US-ASCII"));
+            for (int i = 0; i < 500; i++) {
+                byte[] bad = java.util.Arrays.copyOf(archive, 1 + r.nextInt(archive.length));
+                bad[r.nextInt(bad.length)] ^= 1 << r.nextInt(8);
+                try {
+                    SevenZip.read(bad);
+                } catch (java.io.IOException expected) {
+                    // Refused, which is right. Anything else would crash the import.
+                }
+            }
+        }
+    }
+
     @Test
     public void readsAndMixesSounds() throws Exception {
         Sound s = Sound.readWav("x", wav());
