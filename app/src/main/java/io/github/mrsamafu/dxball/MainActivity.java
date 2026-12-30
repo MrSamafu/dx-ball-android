@@ -37,6 +37,8 @@ import java.io.OutputStream;
 
 /** Shows the import screen until the player has given a DX-Ball copy, then the game. */
 public class MainActivity extends Activity implements Host {
+    /** A page of another site where players can get DX-Ball. The app itself downloads nothing. */
+    private static final String DOWNLOAD_PAGE = "https://www.abandonware-france.org/telechargement/18855/";
     private static final int PICK_FOLDER = 1;
     private static final int PICK_FILE = 2;
 
@@ -117,6 +119,14 @@ public class MainActivity extends Activity implements Host {
                 else showImport(problem);
             }
         });
+    }
+
+    private void openDownloadPage() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(DOWNLOAD_PAGE)));
+        } catch (ActivityNotFoundException e) {
+            showImport(getString(R.string.no_browser, DOWNLOAD_PAGE));
+        }
     }
 
     private void pick(boolean folder) {
@@ -212,6 +222,11 @@ public class MainActivity extends Activity implements Host {
         addText(box, getString(R.string.app_name), 26, Color.WHITE);
         if (problem != null) addText(box, problem, 16, Color.rgb(255, 150, 120));
         addText(box, getString(R.string.import_help), 16, Color.LTGRAY);
+        addButton(box, R.string.download, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                openDownloadPage();
+            }
+        });
         addButton(box, R.string.choose_file, new View.OnClickListener() {
             @Override public void onClick(View v) {
                 pick(false);
@@ -249,7 +264,7 @@ public class MainActivity extends Activity implements Host {
         b.setAllCaps(false);
         b.setTextSize(17);
         b.setOnClickListener(action);
-        box.addView(b, new LinearLayout.LayoutParams(dp(320), -2));
+        box.addView(b, new LinearLayout.LayoutParams(dp(400), -2));
     }
 
     private int dp(int v) {

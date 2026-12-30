@@ -9,7 +9,7 @@ Un moteur Android, écrit de zéro en Java, qui fait tourner **DX-Ball** (le cas
 
 ## Jouer
 
-1. Copie sur le téléphone l'installateur d'origine de DX-Ball (par exemple `DXBall19.EXE`), ou le dossier du jeu installé sur PC (celui qui contient `Default.bds`). Une archive zip ou 7z de l'un ou de l'autre convient aussi, sans la décompresser.
+1. Si tu n'as pas DX-Ball, le premier bouton de l'application ouvre [cette page d'Abandonware France](https://www.abandonware-france.org/telechargement/18855/) dans le navigateur. Ce site est indépendant du projet. Sinon, copie sur le téléphone l'installateur d'origine de DX-Ball (par exemple `DXBall19.EXE`), ou le dossier du jeu installé sur PC (celui qui contient `Default.bds`). Une archive zip ou 7z de l'un ou de l'autre convient aussi, sans la décompresser.
 2. Installe l'APK (Android 7 ou plus récent). Android demande d'autoriser l'installation depuis cette source.
 3. Au premier lancement, choisis ce fichier ou ce dossier. L'installateur est lu, jamais exécuté. L'application copie les fichiers dans son espace privé ; elle n'a pas accès à Internet.
 
