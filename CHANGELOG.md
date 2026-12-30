@@ -1,5 +1,7 @@
 # Changelog
 
+**English** · [Français](CHANGELOG.fr.md)
+
 Each version installs over the previous one. The latest APK is on the [releases page](https://github.com/MrSamafu/dx-ball-android/releases).
 
 ## 1.4 (30 December 2026)

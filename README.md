@@ -1,5 +1,7 @@
 # 🟠 DX-Ball Engine for Android
 
+**English** · [Français](README.fr.md)
+
 **Play DX-Ball, the 1996 Windows brick breaker, on your Android phone, with your own copy of the game.**
 
 ### [⬇️ Download the APK](https://github.com/MrSamafu/dx-ball-android/releases/latest) · [What's new](CHANGELOG.md) · [Report a bug](https://github.com/MrSamafu/dx-ball-android/issues)
