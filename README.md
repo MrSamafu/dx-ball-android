@@ -1,88 +1,84 @@
-# 🟠 Moteur DX-Ball pour Android
+# 🟠 DX-Ball Engine for Android
 
-**Joue à DX-Ball, le casse-briques Windows de 1996, sur ton téléphone Android, avec ta propre copie du jeu.**
+**Play DX-Ball, the 1996 Windows brick breaker, on your Android phone, with your own copy of the game.**
 
-### [⬇️ Télécharger l'APK](https://github.com/MrSamafu/dx-ball-android/releases/latest) · [Nouveautés](CHANGELOG.md) · [Signaler un bug](https://github.com/MrSamafu/dx-ball-android/issues)
+### [⬇️ Download the APK](https://github.com/MrSamafu/dx-ball-android/releases/latest) · [What's new](CHANGELOG.md) · [Report a bug](https://github.com/MrSamafu/dx-ball-android/issues)
+
+| | |
+| :---: | :---: |
+| ![Main menu with the list of bonuses](docs/menu.png) | ![First board, with two bonuses falling](docs/board-1.png) |
+| ![Fourth board](docs/board-4.png) | ![Board 41, with a bonus falling](docs/board-41.png) |
+
+*Pictures drawn by this engine from a copy of DX-Ball 1.09. Game art © 1996-1998 Michael P. Welch.*
 
 > [!IMPORTANT]
-> **Projet non officiel**, sans lien avec les auteurs du jeu. DX-Ball est © 1996-1998 Michael P. Welch.
-> Ni ce dépôt ni l'APK ne contiennent de fichier de DX-Ball : pas d'image, de son, de musique, de tableau ni de programme. Merci de ne pas en ajouter ici, même convertis.
+> **Unofficial project**, not linked to the authors of the game. DX-Ball is © 1996-1998 Michael P. Welch.
+> Neither this repository nor the APK contains any file of DX-Ball: no graphics, sound, music, board or program. The game art appears only in the screenshots above. Please do not add game files here, even converted ones.
 
-*🇬🇧 [English summary](#english) below.*
+## Install
 
-## Installer
+1. Download the APK of the [latest version](https://github.com/MrSamafu/dx-ball-android/releases/latest) on your phone (Android 7 or later).
+2. Open it. Android asks you to allow installs from this source.
+3. On first launch, give the app your copy of DX-Ball:
 
-1. Télécharge l'APK de la [dernière version](https://github.com/MrSamafu/dx-ball-android/releases/latest) sur ton téléphone (Android 7 ou plus récent).
-2. Ouvre-le. Android te demande d'autoriser l'installation depuis cette source.
-3. Au premier lancement, donne ta copie de DX-Ball à l'application :
-
-| Tu as… | Appuie sur… |
+| You have… | Tap… |
 | --- | --- |
-| Rien encore | **Télécharger DX-Ball** : une [page d'Abandonware France](https://www.abandonware-france.org/telechargement/18855/) s'ouvre. Lance le téléchargement, le jeu s'importe tout seul. |
-| L'installateur d'origine (`DXBall19.EXE`), ou un zip ou 7z | **Choisir l'installateur, le zip ou le 7z** |
-| Le dossier du jeu installé sur un PC | **Ou choisir le dossier DX-Ball** |
+| Nothing yet | **Download DX-Ball**: a [page of Abandonware France](https://www.abandonware-france.org/telechargement/18855/) opens. Start the download, and the game imports itself. |
+| The original installer (`DXBall19.EXE`), or a zip or 7z | **Choose the installer, zip or 7z** |
+| The folder of the game installed on a PC | **Or choose the DX-Ball folder** |
 
-L'installateur est lu, jamais exécuté. Les fichiers restent dans l'espace privé de l'application, qui n'utilise Internet que pour la page de téléchargement. Abandonware France est un site indépendant de ce projet.
+The installer is read, never run. The files stay in the app's private storage, and the app uses the internet only for the download page. Abandonware France is not part of this project.
 
-Les versions 1.07 et 1.09 de DX-Ball fonctionnent ; les sons de la 1.09 sont meilleurs. La lecture de l'installateur n'a été vérifiée qu'avec la 1.09 : pour la 1.07, choisis le dossier installé.
+DX-Ball 1.07 and 1.09 both work; 1.09 has better sounds. Reading the installer was checked with 1.09 only: for 1.07, choose the installed folder.
 
-## Commandes
+The app speaks English and French.
 
-| Geste | Effet |
+## Controls
+
+| Gesture | Effect |
 | --- | --- |
-| Glisser le doigt | Déplacer la raquette |
-| Toucher brièvement, ou poser un deuxième doigt | Lancer la balle, tirer |
-| Garder le doigt posé | Tir continu, avec le pistolet |
-| Retour | Pause, puis menu |
+| Drag a finger | Move the paddle |
+| Tap, or touch with a second finger | Release the ball, shoot |
+| Keep the finger down | Shoot continuously, with the shooting paddle |
+| Back | Pause, then menu |
 
-Une souris fonctionne aussi. Le bouton **GAME FILES** du menu permet de changer de copie du jeu.
+A mouse works too. The **GAME FILES** button of the menu lets you change to another copy of the game.
 
-## Fidélité à l'original
+## How close is it to the original?
 
-Le moteur est écrit de zéro en Java, sans copier ni décompiler l'original. Les règles viennent du Readme du jeu et de l'observation de la version 1.09 en marche.
+The engine is written from scratch in Java, without copying or decompiling the original. Its rules come from the game's Readme and from watching version 1.09 run.
 
-- **Mesuré sur l'original** : taille et position des briques et de la raquette, départ et rebonds de la balle, points, types de briques, chute des bonus, descente des briques, éclair sur la dernière brique, animations de couleurs, la plupart des sons.
-- **Approché** : fréquence des bonus, effet exact des bonus de vitesse, de division et de traversée, vitesse des tirs, vies supplémentaires, son de certains bonus, balle à très grande vitesse.
-- **Différent** : les textes du menu.
+- **Measured on the original**: size and position of bricks and paddle, start and bounces of the ball, points, kinds of bricks, falling bonuses, falling bricks, lightning on the last brick, colour animations, most sounds.
+- **Approximate**: how often bonuses appear, the exact effect of the speed, split and thru-brick bonuses, bullet speed, extra lives, the sound of some bonuses, the ball at very high speed.
+- **Different**: the texts of the menu.
 
-Une différence te saute aux yeux ? [Signale-la](https://github.com/MrSamafu/dx-ball-android/issues).
+Did you spot a difference? [Tell us](https://github.com/MrSamafu/dx-ball-android/issues).
 
-## Crédits
+## Credits
 
-**DX-Ball**, le jeu d'origine, selon son Readme :
+**DX-Ball**, the original game, according to its Readme:
 
-- **Michael P. Welch** : auteur du jeu
-- **Seumas McNally** : graphismes 3D
-- **Sarah Welch** : conception des tableaux
-- Musiques et effets sonores issus du domaine public
+- **Michael P. Welch**: author ([his classic DX-Ball page](https://classic.blitwise.com/Scorched_Reality/index.html), [BlitWise, his company](https://blitwise.com))
+- **Seumas McNally**: 3D graphics ([Longbow Games, his studio](https://longbowgames.com/dx-ball))
+- **Sarah Welch**: board design
+- Music and sound effects from the public domain
 
-DX-Ball s'inspire de **MegaBall**, le jeu Amiga d'**Ed et Al Mackey**.
+DX-Ball is based on **MegaBall**, the Amiga game by **Ed and Al Mackey**.
 
-**Leur site** : [Longbow Games](https://longbowgames.com/dx-ball), le studio de Seumas McNally, autrefois Longbow Digital Arts. Il a créé la suite, DX-Ball 2, toujours proposée dans une [édition 20ᵉ anniversaire sur Steam](https://store.steampowered.com/app/922400/DXBall_2_20th_Anniversary_Edition/). Si tu aimes DX-Ball, c'est la meilleure façon de les soutenir. Le Readme de 1998 indique aussi une page personnelle de Michael P. Welch, chez un fournisseur d'accès de l'époque ; nous n'en connaissons pas d'adresse actuelle.
+If you like DX-Ball, support its authors: Michael P. Welch's newer games are at BlitWise, and the sequel by Longbow is on Steam as [DX-Ball 2: 20th Anniversary Edition](https://store.steampowered.com/app/922400/DXBall_2_20th_Anniversary_Edition/).
 
-**Portage Android** : [MrSamafu](https://github.com/MrSamafu), avec Claude Code.
+**Android port**: [MrSamafu](https://github.com/MrSamafu), with Claude Code.
 
-<details>
-<summary><h2>Pour les développeurs</h2></summary>
+## For developers
 
-Avec Android Studio, ouvre le dossier : c'est un projet Gradle ordinaire (compilation par Gradle pas encore vérifiée).
+With Android Studio, open the folder: it is an ordinary Gradle project (the Gradle build has not been checked yet).
 
-Sans Android Studio, `build-apk.sh` produit un APK signé avec les outils d'Ubuntu ; le mode d'emploi est en tête du script. C'est ainsi que sont faits les APK publiés.
+Without Android Studio, `build-apk.sh` makes a signed APK with Ubuntu's tools; how to use it is explained at the top of the script. The published APKs are made this way.
 
-| Dossier | Contenu |
+| Folder | Contents |
 | --- | --- |
-| `app/src/main/java/…/core` | Formats de fichiers, règles, dessin et mixage, sans dépendance à Android |
-| `app/src/main/java/…` | Écran, tactile, son, musique, téléchargement et import |
-| `app/src/test` | Tests sur des fichiers fabriqués, sans rien de l'original |
+| `app/src/main/java/…/core` | File formats, rules, drawing and mixing, with no dependency on Android |
+| `app/src/main/java/…` | Screen, touch, sound, music, download and import |
+| `app/src/test` | Tests on made-up files, with nothing from the original |
 
-`Preview`, dans les tests, joue tout seul sur un PC à partir d'un dossier DX-Ball.
-
-</details>
-
-## English
-
-An unofficial Android engine for **DX-Ball**, the 1996 Windows brick breaker, written from scratch in Java. It contains no file of the original game: you supply your own copy.
-
-Install the [latest APK](https://github.com/MrSamafu/dx-ball-android/releases/latest) (Android 7 or later). On first launch, use the download button, or choose the original installer, a zip, a 7z or your DX-Ball folder. Drag to move the paddle, tap to release the ball or shoot.
-
-DX-Ball is © 1996-1998 Michael P. Welch, with 3D graphics by Seumas McNally and board design by Sarah Welch. The sequel, DX-Ball 2, is by [Longbow Games](https://longbowgames.com/dx-ball).
+`Preview`, among the tests, plays by itself on a PC from a DX-Ball folder.
